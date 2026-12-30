@@ -2,49 +2,47 @@
 
 let mongoose = require('mongoose'), Events = mongoose.model('Event');
 
-exports.list_all_events = function(req, res) {
-  Events.find({}, (err, schedule) => {
-    if (err) res.send(err);
-    res.json(schedule);
-  });
+exports.list_all_events = async function(req, res) {
+  try {
+    res.json(await Events.find({}));
+  } catch (err) {
+    res.send(err);
+  }
 };
 
 
-exports.create_a_event = function(req, res) {
-  let new_Schedule = new Events(req.body);
-  new_Schedule.save(function(err, event) {
-    if (err)
-      res.send(err);
-    res.json(event);
-  });
+exports.create_a_event = async function(req, res) {
+  try {
+    res.json(await new Events(req.body).save());
+  } catch (err) {
+    res.send(err);
+  }
 };
 
 
-exports.read_a_event = function(req, res) {
-  Events.findById(req.params.eventId, function(err, event) {
-    if (err)
-      res.send(err);
-    res.json(event);
-  });
+exports.read_a_event = async function(req, res) {
+  try {
+    res.json(await Events.findById(req.params.eventId));
+  } catch (err) {
+    res.send(err);
+  }
 };
 
 
-exports.update_a_event = function(req, res) {
-  Events.findOneAndUpdate({_id: req.params.eventId}, req.body, {new: true}, function(err, event) {
-    if (err)
-      res.send(err);
-    res.json(event);
-  });
+exports.update_a_event = async function(req, res) {
+  try {
+    res.json(await Events.findOneAndUpdate({_id: req.params.eventId}, req.body, {returnDocument: 'after'}));
+  } catch (err) {
+    res.send(err);
+  }
 };
 
 
-exports.delete_a_event = function(req, res) {
-  Events.remove({
-    _id: req.params.eventId
-  }, function(err, event) {
-    if (err)
-      res.send(err);
+exports.delete_a_event = async function(req, res) {
+  try {
+    await Events.deleteOne({_id: req.params.eventId});
     res.json({ message: 'schedule successfully deleted' });
-  });
+  } catch (err) {
+    res.send(err);
+  }
 };
-
